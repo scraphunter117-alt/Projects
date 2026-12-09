@@ -206,9 +206,27 @@ canvas{width:100%;height:220px;background:rgba(0,0,0,.2);border-radius:14px}
           <label>Medical conditions</label><input id="sConditions" placeholder="e.g. none">
           <label>Height (cm)</label><input type="number" id="sHeight">
           <label>Current weight (kg)</label><input type="number" step="0.1" id="sWeight">
+          <label>Age (years)</label><input type="number" id="sAge" min="10" max="100" placeholder="e.g. 32">
+          <label>Sex (for calorie estimate)</label><select id="sSex"><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select>
+          <label>Activity level</label><select id="sActivity"><option value="sedentary">Sedentary — desk job, little exercise</option><option value="light">Lightly active — exercise 1–3 days/week</option><option value="moderate">Moderately active — exercise 3–5 days/week</option><option value="active">Very active — exercise 6–7 days/week</option><option value="very">Extra active — physical job or training twice a day</option></select>
           <label>Goal</label><select id="sGoal"><option value="loss">Weight loss</option><option value="gain">Weight gain</option><option value="recomp">Body recomp</option><option value="maintain">Maintenance</option></select>
           <label>Target weight (kg)</label><input type="number" step="0.1" id="sTarget">
+          <div id="goalWarn" class="warn" style="display:none;margin-top:10px"></div>
+          <div id="suggestPanel" style="margin-top:14px;background:rgba(20,184,166,.14);border:1px solid rgba(20,184,166,.4);border-radius:14px;padding:14px">
+            <b style="color:var(--cal)">Suggested for your goal</b>
+            <div id="suggestMain" style="font-size:1.35rem;font-weight:900;margin:6px 0">— kcal / day</div>
+            <div id="suggestMacros" class="small"></div>
+            <div id="suggestBasis" class="small muted" style="margin-top:6px"></div>
+            <p class="small muted" style="margin:8px 0">General estimates only, not medical advice. Changing your goal, weight, height, age, sex or activity updates this instantly.</p>
+            <button class="btn small" id="useSuggested" type="button">Use suggested targets</button>
+            <span id="calManualNote" class="small" style="display:none;margin-left:8px;color:#facc15">Custom calorie value — suggestions won't overwrite it until you tap “Use suggested targets”.</span>
+          </div>
           <label>Daily calorie goal (kcal)</label><input type="number" id="sCalGoal">
+          <div class="grid2" style="gap:10px">
+            <div><label>Protein goal (g)</label><input type="number" id="sPGoal"></div>
+            <div><label>Carbs goal (g)</label><input type="number" id="sCGoal"></div>
+            <div><label>Fat goal (g)</label><input type="number" id="sFGoal"></div>
+          </div>
           <label>Exercise add-back</label><select id="sAddback"><option value="none">None — don't add exercise kcal</option><option value="half">Half — add 50% (default)</option><option value="all">All — add 100%</option></select>
           <button class="btn" id="saveProfile" style="margin-top:12px">Save profile</button><p id="saveMsg" class="muted small"></p>
         </div>
@@ -245,7 +263,7 @@ canvas{width:100%;height:220px;background:rgba(0,0,0,.2);border-radius:14px}
 <script>
 /* ================= State (localStorage) ================= */
 var KEY='bodylog_v1';
-var defaultState={profile:{name:'',allergies:[],conditions:'',heightCm:170,weightKg:70,goal:'loss',targetKg:65,calGoal:2000},addback:'half',diary:{},checkins:{},weights:[],activities:[],experiments:[],apps:{},demo:false};
+var defaultState={profile:{name:'',allergies:[],conditions:'',heightCm:170,weightKg:70,age:30,sex:'female',activity:'moderate',goal:'loss',targetKg:65,calGoal:1800,pGoal:154,cGoal:158,fGoal:50,calCustom:false},addback:'half',diary:{},checkins:{},weights:[],activities:[],experiments:[],apps:{},demo:false};
 var S; try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaultState)}catch(e){S=structuredClone(defaultState)}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -297,7 +315,7 @@ function renderDiary(){
   function seg(el,startFrac,frac){var o=el; o.style.strokeDasharray=(frac*C)+' '+C; o.style.strokeDashoffset=(-startFrac*C)}
   seg(document.getElementById('ringP'),0,pK/totK); seg(document.getElementById('ringC'),pK/totK,cK/totK); seg(document.getElementById('ringF'),(pK+cK)/totK,fK/totK);
   document.getElementById('legP').textContent=Math.round(pK)+' kcal'; document.getElementById('legC').textContent=Math.round(cK)+' kcal'; document.getElementById('legF').textContent=Math.round(fK)+' kcal';
-  var pG=Math.round(goal*.25/4),cG=Math.round(goal*.45/4),fG=Math.round(goal*.30/9);
+  var pG=S.profile.pGoal?Math.round(S.profile.pGoal):Math.round(goal*.25/4),cG=S.profile.cGoal?Math.round(S.profile.cGoal):Math.round(goal*.45/4),fG=S.profile.fGoal?Math.round(S.profile.fGoal):Math.round(goal*.30/9);
   function macro(txt,bar,val,g){document.getElementById(txt).textContent=Math.round(val)+'g / '+g+'g · '+Math.max(0,Math.round(g-val))+'g left';document.getElementById(bar).style.width=Math.min(100,val/g*100)+'%'}
   macro('pText','pBar',t.p,pG); macro('cText','cBar',t.c,cG); macro('fText','fBar',t.f,fG);
   var wrap=document.getElementById('meals'); wrap.innerHTML='';
@@ -364,8 +382,8 @@ document.getElementById('addEx').addEventListener('click',function(){S.activitie
 function bmi(){if(!S.weights.length)return null;var w=S.weights[S.weights.length-1].weight,h=(S.profile.heightCm||170)/100;return (w/(h*h)).toFixed(1)}
 document.getElementById('saveWeight').addEventListener('click',function(){var w=+document.getElementById('wKg').value;if(!w)return;S.weights.push({date:todayKey(),weight:w,bodyfat:+document.getElementById('wBf').value||null});S.profile.weightKg=w;save();renderInsights()});
 function renderInsights(){var b=bmi();document.getElementById('bmiOut').textContent=b?('Latest BMI: '+b+' (number only — a rough measure)'):'Log a weight to see BMI.';
-  var g=S.profile.goal, dir=g==='loss'?'Lose':g==='gain'?'Gain':g==='recomp'?'Recomp':'Maintain';var adj=g==='loss'?-400:g==='gain'?300:0;var sug=(S.profile.calGoal||2000)+adj;
-  document.getElementById('goalPlan').innerHTML='<b>'+dir+'</b> towards <b>'+(S.profile.targetKg||'—')+' kg</b> · Current '+(S.profile.weightKg||'—')+' kg<br>Suggested: ~'+sug+' kcal/day · Protein ~'+Math.round(sug*.25/4)+'g · Carbs ~'+Math.round(sug*.45/4)+'g · Fat ~'+Math.round(sug*.30/9)+'g';
+  var g=S.profile.goal, dir=g==='loss'?'Lose':g==='gain'?'Gain':g==='recomp'?'Recomp':'Maintain';var cal=S.profile.calGoal||2000;var pg=S.profile.pGoal?Math.round(S.profile.pGoal):Math.round(cal*.25/4),cg=S.profile.cGoal?Math.round(S.profile.cGoal):Math.round(cal*.45/4),fg=S.profile.fGoal?Math.round(S.profile.fGoal):Math.round(cal*.30/9);
+  document.getElementById('goalPlan').innerHTML='<b>'+dir+'</b> towards <b>'+(S.profile.targetKg||'—')+' kg</b> · Current '+(S.profile.weightKg||'—')+' kg<br>Your daily target: <b>'+cal+' kcal/day</b> · Protein '+pg+'g · Carbs '+cg+'g · Fat '+fg+'g<br><span class="small muted">This is the saved target used by your Diary ring and macro bars. Change it in Settings — the suggestion there updates live as you change your goal.</span>';
   var last7=Object.keys(S.diary).slice(-14);var low=0,tot=0;last7.forEach(function(k){var p=0;(S.diary[k]||[]).forEach(function(e){p+=e.p*e.qty});if(p){tot++;if(p<60)low++}});
   document.getElementById('proteinStrip').innerHTML=tot?('<p>On <b>'+low+' of '+tot+'</b> recent logged days, your protein intake seems low (&lt;60g). Food first: chicken rice (extra chicken), fish soup, eggs.</p>'):'<p class="muted">Log a few days of food to see your protein pattern.</p>';
   var el=document.getElementById('expList');el.innerHTML='';S.experiments.forEach(function(x){var days=Math.max(0,Math.floor((Date.now()-x.start)/86400000));el.innerHTML+='<p>🧪 <b>'+esc(x.name)+'</b> — Day '+Math.min(14,days+1)+' of 14'+(days>=14?' · Completed ✓':'')+'</p>'});
@@ -390,8 +408,64 @@ function renderApps(){var box=document.getElementById('appsList');box.innerHTML=
   box.appendChild(d)});
   syncSources()}
 function syncSources(){var src=document.getElementById('ciSource');var cur=src.value;src.innerHTML='<option>Manual entry</option>';Object.keys(S.apps).forEach(function(n){if(S.apps[n].connected&&S.apps[n].types&&S.apps[n].types['Sleep']){var o=document.createElement('option');o.textContent=n;src.appendChild(o)}});src.value=cur||'Manual entry'}
-function loadProfileForm(){document.getElementById('sName').value=S.profile.name||'';document.getElementById('sAllergies').value=(S.profile.allergies||[]).join(', ');document.getElementById('sConditions').value=S.profile.conditions||'';document.getElementById('sHeight').value=S.profile.heightCm||'';document.getElementById('sWeight').value=S.profile.weightKg||'';document.getElementById('sGoal').value=S.profile.goal;document.getElementById('sTarget').value=S.profile.targetKg||'';document.getElementById('sCalGoal').value=S.profile.calGoal||2000;document.getElementById('sAddback').value=S.addback}
-document.getElementById('saveProfile').addEventListener('click',function(){S.profile={name:document.getElementById('sName').value.trim(),allergies:document.getElementById('sAllergies').value.split(',').map(function(x){return x.trim()}).filter(Boolean),conditions:document.getElementById('sConditions').value,heightCm:+document.getElementById('sHeight').value||170,weightKg:+document.getElementById('sWeight').value||70,goal:document.getElementById('sGoal').value,targetKg:+document.getElementById('sTarget').value||0,calGoal:+document.getElementById('sCalGoal').value||2000};S.addback=document.getElementById('sAddback').value;save();document.getElementById('saveMsg').textContent='Saved ✓';renderDiary();renderActivity();renderInsights()});
+/* ---- Live goal -> calorie suggestion (Mifflin-St Jeor) ---- */
+var calGoalManual=!!(S.profile&&S.profile.calCustom);
+var ACT_MULT={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,very:1.9};
+var ACT_PER_KG={sedentary:29,light:31,moderate:33,active:36,very:39};
+function calcSuggestion(){
+  var w=+document.getElementById('sWeight').value||+S.profile.weightKg||70;
+  var h=+document.getElementById('sHeight').value||0;
+  var age=+document.getElementById('sAge').value||0;
+  var sex=document.getElementById('sSex').value||'';
+  var act=document.getElementById('sActivity').value||'moderate';
+  var goal=document.getElementById('sGoal').value||'maintain';
+  var mult=ACT_MULT[act]||1.55, tdee, basis;
+  if(h>0&&age>0&&(sex==='male'||sex==='female')){
+    var bmr=10*w+6.25*h-5*age+(sex==='male'?5:-161);
+    tdee=Math.round(bmr*mult); basis='Based on Mifflin-St Jeor: maintenance ≈ '+tdee+' kcal/day for '+w+' kg, '+h+' cm, age '+age+', '+act.replace('very','extra active')+'.';
+  } else if(h>0&&age>0&&sex==='other'){
+    var bmr2=10*w+6.25*h-5*age-78;
+    tdee=Math.round(bmr2*mult); basis='Based on Mifflin-St Jeor (average): maintenance ≈ '+tdee+' kcal/day for '+w+' kg, '+h+' cm, age '+age+'.';
+  } else {
+    tdee=Math.round(w*(ACT_PER_KG[act]||33)); basis='Weight-based estimate (add height, age and sex for Mifflin-St Jeor): maintenance ≈ '+tdee+' kcal/day for '+w+' kg.';
+  }
+  var cal=tdee;
+  if(goal==='loss')cal=tdee-500; else if(goal==='gain')cal=tdee+300; else if(goal==='recomp')cal=tdee-150;
+  var floor=sex==='male'?1500:1200; if(cal<floor)cal=floor;
+  cal=Math.round(cal/10)*10;
+  var tgt=+document.getElementById('sTarget').value||0;
+  var pWeight=(tgt>0&&goal!=='maintain')?tgt:w;
+  var pPerKg=goal==='loss'||goal==='recomp'?2.2:goal==='gain'?1.8:1.6;
+  var p=Math.round(pWeight*pPerKg);
+  var f=Math.round(cal*0.25/9);
+  var c=Math.max(0,Math.round((cal-p*4-f*9)/4));
+  return {tdee:tdee,cal:cal,p:p,c:c,f:f,basis:basis,pPerKg:pPerKg};
+}
+function refreshSuggestion(autoApply){
+  var sug=calcSuggestion();
+  var w=+document.getElementById('sWeight').value||0, tgt=+document.getElementById('sTarget').value||0, goal=document.getElementById('sGoal').value;
+  var warn=document.getElementById('goalWarn');
+  if(w&&tgt&&goal==='loss'&&tgt>w){warn.style.display='block';warn.innerHTML='⚠️ <b>Target is above your current weight</b> — did you mean weight gain? You are set to Weight loss ('+w+' kg → '+tgt+' kg). Change the Goal above to Weight gain, or lower the target weight. The suggestion below still uses the Weight loss calculation.'}
+  else if(w&&tgt&&goal==='gain'&&tgt<w){warn.style.display='block';warn.innerHTML='⚠️ <b>Target is below your current weight</b> — did you mean weight loss? You are set to Weight gain ('+w+' kg → '+tgt+' kg). Change the Goal above to Weight loss, or raise the target weight. The suggestion below still uses the Weight gain calculation.'}
+  else warn.style.display='none';
+  document.getElementById('suggestMain').textContent=sug.cal.toLocaleString('en-SG')+' kcal / day';
+  document.getElementById('suggestMacros').innerHTML='<span style="color:var(--protein)"><b>Protein '+sug.p+' g</b></span> · <span style="color:var(--carbs)"><b>Carbs '+sug.c+' g</b></span> · <span style="color:#eab308"><b>Fat '+sug.f+' g</b></span> <span class="muted">(protein '+sug.pPerKg+' g/kg of '+(tgt&&goal!=='maintain'?'target':'current')+' weight · fat 25% of calories · carbs the rest — so changing target weight changes protein & carbs)</span>';
+  document.getElementById('suggestBasis').textContent=sug.basis;
+  document.getElementById('calManualNote').style.display=calGoalManual?'inline':'none';
+  if(autoApply&&!calGoalManual){
+    document.getElementById('sCalGoal').value=sug.cal;
+    document.getElementById('sPGoal').value=sug.p;
+    document.getElementById('sCGoal').value=sug.c;
+    document.getElementById('sFGoal').value=sug.f;
+  }
+  return sug;
+}
+function loadProfileForm(){document.getElementById('sName').value=S.profile.name||'';document.getElementById('sAllergies').value=(S.profile.allergies||[]).join(', ');document.getElementById('sConditions').value=S.profile.conditions||'';document.getElementById('sHeight').value=S.profile.heightCm||'';document.getElementById('sWeight').value=S.profile.weightKg||'';document.getElementById('sAge').value=S.profile.age||'';document.getElementById('sSex').value=S.profile.sex||'';document.getElementById('sActivity').value=S.profile.activity||'moderate';document.getElementById('sGoal').value=S.profile.goal||'loss';document.getElementById('sTarget').value=S.profile.targetKg||'';calGoalManual=!!S.profile.calCustom;document.getElementById('sCalGoal').value=S.profile.calGoal||2000;document.getElementById('sPGoal').value=S.profile.pGoal||'';document.getElementById('sCGoal').value=S.profile.cGoal||'';document.getElementById('sFGoal').value=S.profile.fGoal||'';document.getElementById('sAddback').value=S.addback;refreshSuggestion(false)}
+['sGoal','sTarget','sWeight','sHeight','sAge','sSex','sActivity'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',function(){refreshSuggestion(true)});el.addEventListener('change',function(){refreshSuggestion(true)})});
+document.getElementById('sCalGoal').addEventListener('input',function(){calGoalManual=true;document.getElementById('calManualNote').style.display='inline'});
+['sPGoal','sCGoal','sFGoal'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){calGoalManual=true})});
+document.getElementById('useSuggested').addEventListener('click',function(){calGoalManual=false;var sug=refreshSuggestion(false);document.getElementById('sCalGoal').value=sug.cal;document.getElementById('sPGoal').value=sug.p;document.getElementById('sCGoal').value=sug.c;document.getElementById('sFGoal').value=sug.f;document.getElementById('calManualNote').style.display='none';document.getElementById('saveMsg').textContent='Suggested targets applied — tap Save profile to keep them.';refreshSuggestion(false)});
+document.getElementById('saveProfile').addEventListener('click',function(){var sug=calcSuggestion();S.profile={name:document.getElementById('sName').value.trim(),allergies:document.getElementById('sAllergies').value.split(',').map(function(x){return x.trim()}).filter(Boolean),conditions:document.getElementById('sConditions').value,heightCm:+document.getElementById('sHeight').value||170,weightKg:+document.getElementById('sWeight').value||70,age:+document.getElementById('sAge').value||0,sex:document.getElementById('sSex').value,activity:document.getElementById('sActivity').value,goal:document.getElementById('sGoal').value,targetKg:+document.getElementById('sTarget').value||0,calGoal:+document.getElementById('sCalGoal').value||sug.cal,pGoal:+document.getElementById('sPGoal').value||sug.p,cGoal:+document.getElementById('sCGoal').value||sug.c,fGoal:+document.getElementById('sFGoal').value||sug.f,calCustom:calGoalManual};S.addback=document.getElementById('sAddback').value;save();document.getElementById('saveMsg').textContent='Saved ✓ — Diary and Insights now use '+S.profile.calGoal+' kcal/day (P '+S.profile.pGoal+'g · C '+S.profile.cGoal+'g · F '+S.profile.fGoal+'g).';renderDiary();renderActivity();renderInsights()});
 
 /* ================= CSV helpers, MFP import, export ================= */
 function parseCSV(text){var rows=[],row=[],cur='',q=false;for(var i=0;i<text.length;i++){var ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur=''}else if(ch!=='\r')cur+=ch}if(cur||row.length){row.push(cur);rows.push(row)}return rows}
@@ -441,7 +515,7 @@ function loadDemo(){
   }
   S.weights.sort(function(a,b){return a.date<b.date?-1:1});S.activities.sort(function(a,b){return a.date<b.date?-1:1});
   if(!S.experiments.length){S.experiments.push({name:'No caffeine after 2pm',start:Date.now()-40*86400000});S.experiments.push({name:'Lights out by 11pm',start:Date.now()-5*86400000})}
-  if(!S.profile.name||S.profile.name==='Demo User'){var lw=S.weights.length?S.weights[S.weights.length-1].weight:72.4;S.profile={name:'Demo User',allergies:['Peanut'],conditions:'',heightCm:172,weightKg:lw,goal:'loss',targetKg:68,calGoal:2100}}
+  if(!S.profile.name||S.profile.name==='Demo User'){var lw=S.weights.length?S.weights[S.weights.length-1].weight:72.4;S.profile={name:'Demo User',allergies:['Peanut'],conditions:'',heightCm:172,weightKg:lw,age:34,sex:'male',activity:'moderate',goal:'loss',targetKg:68,calGoal:2030,pGoal:159,cGoal:185,fGoal:56,calCustom:false}}
   save();loadProfileForm();renderDiary();renderActivity();renderInsights();window.scrollTo(0,0);
 }
 function clearAll(){S=structuredClone(defaultState);save();loadProfileForm();renderDiary();renderActivity();renderInsights()}
