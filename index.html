@@ -216,7 +216,7 @@ canvas{width:100%;height:220px;background:rgba(0,0,0,.2);border-radius:14px}
           <div class="card"><h2>Connected health apps</h2><p class="small muted">Choose what each app may share automatically. This web version saves your choices and logs data against the app you pick — automatic retrieval switches on with the phone version's live connection. No fake sync times are shown.</p><div id="appsList"></div></div>
           <div class="card"><h2>Import from MyFitnessPal</h2><p class="small muted">In MyFitnessPal: Settings → Diary Settings → Export. Upload the food, weight or exercise CSV here. Singapore dates (DD/MM/YYYY) and kg are supported. Exact duplicates are skipped.</p><input type="file" id="mfpFile" accept=".csv"><button class="btn" id="mfpBtn" style="margin-top:10px">Import CSV</button><div id="mfpOut" class="small" style="margin-top:10px"></div></div>
           <div class="card"><h2>Download all data (CSV)</h2><p class="small muted">Exports diary, check-ins, weights, activities, experiments and profile as dated <b>bodylog-…</b> CSV files. These contain personal health data — store them safely.</p><button class="btn" id="dlAll">Download all data (CSV)</button></div>
-          <div class="card"><h2>Demo data</h2><p class="small muted">Fake 6-month Singapore demo data (hawker meals, MRT walks) for showcasing. Clearly labelled, one tap to clear.</p><button class="btn" id="loadDemo2">Load demo data</button> <button class="btn ghost" id="clearDemo2">Clear all data</button></div>
+          <div class="card"><h2>Demo data</h2><p class="small muted">BodyLog opens with a <b>fake 6-month Singapore demo dataset</b> so you can showcase every feature straight away: hawker and Western meals, sleep/energy/mood check-ins, activities from source apps, a weight trend towards the demo target, and a completed 14-day experiment. Dates are generated relative to the day the page is opened, so it always looks current. None of it is real — the profile is labelled "Demo User" and a demo banner stays on the Diary.</p><button class="btn" id="loadDemo2">Reload demo data</button> <button class="btn ghost" id="clearDemo2">Start with my own data (clear demo)</button></div>
         </div>
       </div>
     </section>
@@ -307,6 +307,7 @@ function renderDiary(){
     items.forEach(function(e){var r=document.createElement('div');r.className='foodrow';r.innerHTML='<div><b>'+esc(e.name)+'</b> ×'+e.qty+'<br><span class="small muted">'+esc(e.src)+'</span><br><span class="small"><span style="color:var(--protein)">P '+e.p*e.qty+'g</span> · <span style="color:var(--carbs)">C '+e.c*e.qty+'g</span> · <span style="color:#eab308">F '+e.f*e.qty+'g</span></span></div><div><b>'+Math.round(e.cal*e.qty)+' kcal</b><br><button class="btn ghost small">Remove</button></div>';r.querySelector('button').addEventListener('click',function(){S.diary[todayKey()]=dayEntries().filter(function(x){return x.id!==e.id});save();renderDiary()});card.appendChild(r)});
     wrap.appendChild(card)});
   document.getElementById('demoBanner').classList.toggle('show',!!S.demo);
+  var fr=document.getElementById('firstRun');if(fr)fr.style.display=(S.demo||Object.keys(S.diary).length>0)?'none':'';
 }
 function openModal(meal){currentMeal=meal;selectedFood=null;document.getElementById('modalTitle').textContent='Add food — '+meal;document.getElementById('foodModal').classList.add('open');renderFoodResults('');checkAllergy('')}
 document.getElementById('closeModal').addEventListener('click',function(){document.getElementById('foodModal').classList.remove('open')});
@@ -367,7 +368,7 @@ function renderInsights(){var b=bmi();document.getElementById('bmiOut').textCont
   document.getElementById('goalPlan').innerHTML='<b>'+dir+'</b> towards <b>'+(S.profile.targetKg||'—')+' kg</b> · Current '+(S.profile.weightKg||'—')+' kg<br>Suggested: ~'+sug+' kcal/day · Protein ~'+Math.round(sug*.25/4)+'g · Carbs ~'+Math.round(sug*.45/4)+'g · Fat ~'+Math.round(sug*.30/9)+'g';
   var last7=Object.keys(S.diary).slice(-14);var low=0,tot=0;last7.forEach(function(k){var p=0;(S.diary[k]||[]).forEach(function(e){p+=e.p*e.qty});if(p){tot++;if(p<60)low++}});
   document.getElementById('proteinStrip').innerHTML=tot?('<p>On <b>'+low+' of '+tot+'</b> recent logged days, your protein intake seems low (&lt;60g). Food first: chicken rice (extra chicken), fish soup, eggs.</p>'):'<p class="muted">Log a few days of food to see your protein pattern.</p>';
-  var el=document.getElementById('expList');el.innerHTML='';S.experiments.forEach(function(x){var days=Math.max(0,Math.floor((Date.now()-x.start)/86400000));el.innerHTML+='<p>🧪 <b>'+esc(x.name)+'</b> — Day '+Math.min(14,days+1)+' of 14</p>'});
+  var el=document.getElementById('expList');el.innerHTML='';S.experiments.forEach(function(x){var days=Math.max(0,Math.floor((Date.now()-x.start)/86400000));el.innerHTML+='<p>🧪 <b>'+esc(x.name)+'</b> — Day '+Math.min(14,days+1)+' of 14'+(days>=14?' · Completed ✓':'')+'</p>'});
   drawCharts()}
 document.getElementById('startExp').addEventListener('click',function(){var n=document.getElementById('expName').value.trim();if(!n)return;S.experiments.push({name:n,start:Date.now()});save();renderInsights()});
 function lineChart(id,labels,vals,color){var cv=document.getElementById(id);if(!cv)return;var ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);if(vals.length<1){ctx.fillStyle='#aab3d6';ctx.fillText('Not enough data yet — keep logging.',20,40);return}var max=Math.max.apply(null,vals)*1.15||1,min=Math.min.apply(null,vals)*0.85||0;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();vals.forEach(function(v,i){var x=30+i*(cv.width-60)/Math.max(1,vals.length-1),y=cv.height-30-((v-min)/(max-min||1))*(cv.height-60);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText(labels[0]||'',10,cv.height-8);ctx.fillText(labels[labels.length-1]||'',cv.width-90,cv.height-8)}
@@ -411,18 +412,50 @@ document.getElementById('dlAll').addEventListener('click',function(){var stamp=t
   download('bodylog-activities-'+stamp+'.csv',toCSV(['date','exercise','detail','calories_burnt','source'],S.activities.map(function(a){return[a.date,a.name,a.detail,a.cal,a.source]})));
   download('bodylog-experiments-'+stamp+'.csv',toCSV(['experiment','start_date'],S.experiments.map(function(x){return[x.name,new Date(x.start).toISOString().slice(0,10)]})));
   download('bodylog-profile-'+stamp+'.csv',toCSV(['field','value'],Object.keys(S.profile).map(function(k){return[k,Array.isArray(S.profile[k])?S.profile[k].join('; '):S.profile[k]]})))});
-/* ================= Demo data (fake, clearly labelled) ================= */
-function loadDemo(){S.demo=true;var names=['Chicken Rice','Nasi Lemak','Fish Soup','Laksa','Kaya Toast Set','Wanton Mee','Yong Tau Foo','Mee Goreng'];for(var d=180;d>=0;d--){var date=new Date(Date.now()-d*86400000),k=date.toISOString().slice(0,10);if(!S.diary[k]){S.diary[k]=['Breakfast','Lunch','Dinner'].map(function(m,i){var f=SG_FOODS[(d+i*3)%SG_FOODS.length];return{id:d*10+i,meal:m,name:f.name,qty:1,cal:f.cal,p:f.p,c:f.c,f:f.f,src:f.src}})}
-    if(d%2===0)S.checkins[k]={sleepTime:'23:00',wakeTime:'07:00',hours:6.5+(d%3)*0.5,energy:3+(d%3),mood:3+(d%2),source:'Demo'};if(d%7===0)S.weights.push({date:k,weight:+(72-d*0.02).toFixed(1),bodyfat:22});
-    if(d%3===0)S.activities.push({id:900000+d,date:k,name:'Brisk walk to MRT',detail:(2000+d*10)+' steps',cal:120,source:'Demo'})}
-  if(!S.profile.name)S.profile.name='Demo User';save();renderDiary();renderActivity();renderInsights();alertDemo()}
-function alertDemo(){/* in-page note via banner only (no alert popups) */ window.scrollTo(0,0)}
+/* ================= Demo data (fake, clearly labelled) =================
+   6 months of Singapore demo data, generated relative to TODAY so the
+   showcase always looks current. Auto-loaded on first run (see Init);
+   clearing it saves an empty state, so it never auto-reseeds. */
+function demoFood(sub){var q=sub.toLowerCase();for(var i=0;i<ALL_FOODS.length;i++){if(ALL_FOODS[i].name.toLowerCase().indexOf(q)>=0)return ALL_FOODS[i]}return ALL_FOODS[0]}
+function rnd(n){var x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function loadDemo(){
+  S.demo=true;
+  var breakfasts=['Kaya Toast Set','Eggs — Scrambled','Oatmeal','Pancakes','Cereal','Roti Prata','Egg — Boiled'].map(demoFood);
+  var lunches=['Hainanese Chicken Rice','Nasi Lemak','Laksa','Wanton Mee','Bak Chor Mee','Economy Rice','Beef Burger','Sandwich — Tuna Mayo','Fish Soup'].map(demoFood);
+  var dinners=['Beef Steak — Sirloin','Grilled Salmon','Char Kway Teow','Hokkien Mee','Spaghetti Bolognese','Chicken Biryani','Grilled Chicken Breast','Curry Rice','Ban Mian'].map(demoFood);
+  var snacks=['Tau Huay','Bubble Tea','Banana','Greek Yogurt','Kopi','Apple'].map(demoFood);
+  var acts=[{name:'Brisk walk to MRT',detail:'6,200 steps',cal:150,source:'Apple Health'},{name:'Evening run',detail:'5 km · 32 min',cal:320,source:'Garmin Connect'},{name:'Gym — strength training',detail:'45 min · upper body',cal:210,source:'Manual entry'},{name:'Cycling',detail:'12 km · East Coast Park',cal:260,source:'Strava'},{name:'Swimming',detail:'30 min · 20 laps',cal:240,source:'Fitbit'},{name:'Weekend hike',detail:'MacRitchie Trail · 8 km',cal:380,source:'Garmin Connect'}];
+  for(var d=180;d>=0;d--){
+    var date=new Date(Date.now()-d*86400000),k=date.toISOString().slice(0,10),age=180-d;
+    if(!S.diary[k]&&(d===0||rnd(d*3+1)>0.12)){
+      var entries=[],bf=breakfasts[Math.floor(rnd(d*7+2)*breakfasts.length)],lu=lunches[Math.floor(rnd(d*11+5)*lunches.length)],di=dinners[Math.floor(rnd(d*13+9)*dinners.length)];
+      entries.push({id:5000000+d*10,meal:'Breakfast',name:bf.name,qty:1,cal:bf.cal,p:bf.p,c:bf.c,f:bf.f,src:bf.src});
+      entries.push({id:5000000+d*10+1,meal:'Lunch',name:lu.name,qty:1,cal:lu.cal,p:lu.p,c:lu.c,f:lu.f,src:lu.src});
+      entries.push({id:5000000+d*10+2,meal:'Dinner',name:di.name,qty:1,cal:di.cal,p:di.p,c:di.c,f:di.f,src:di.src});
+      if(rnd(d*17+3)>0.45){var sn=snacks[Math.floor(rnd(d*19+4)*snacks.length)];entries.push({id:5000000+d*10+3,meal:'Snacks',name:sn.name,qty:1,cal:sn.cal,p:sn.p,c:sn.c,f:sn.f,src:sn.src})}
+      S.diary[k]=entries;
+    }
+    if(!S.checkins[k]&&rnd(d*23+6)>0.3){var hrs=+(6.2+rnd(d*29+1)*2.1).toFixed(1),base=hrs>=7.6?4:hrs>=6.8?3:2;S.checkins[k]={sleepTime:rnd(d)>0.5?'23:15':'23:00',wakeTime:'0'+(6+Math.floor(rnd(d*31)*2))+':30',hours:hrs,energy:Math.min(5,base+(rnd(d*37)>0.6?1:0)),mood:Math.min(5,base+(rnd(d*41)>0.5?1:0)),duration:'few',problem:hrs<6.8?'Waking often':'None',stress:hrs<6.8?4:2,caffeine:rnd(d*43)>0.6,alcohol:false,habits:'',meds:false,source:['Apple Health','Garmin Connect','Manual entry'][Math.floor(rnd(d*47)*3)]}}
+    if(d%3===0&&!S.weights.some(function(w){return w.date===k})){S.weights.push({date:k,weight:+(78-age*0.031+(rnd(d*53)-0.5)*0.5).toFixed(1),bodyfat:+(26-age*0.022).toFixed(1)})}
+    if(rnd(d*59+8)>0.45){var a=acts[Math.floor(rnd(d*61)*acts.length)];if(!S.activities.some(function(x){return x.date===k&&x.name===a.name}))S.activities.push({id:6000000+d,date:k,name:a.name,detail:a.detail,cal:a.cal,source:a.source})}
+  }
+  S.weights.sort(function(a,b){return a.date<b.date?-1:1});S.activities.sort(function(a,b){return a.date<b.date?-1:1});
+  if(!S.experiments.length){S.experiments.push({name:'No caffeine after 2pm',start:Date.now()-40*86400000});S.experiments.push({name:'Lights out by 11pm',start:Date.now()-5*86400000})}
+  if(!S.profile.name||S.profile.name==='Demo User'){var lw=S.weights.length?S.weights[S.weights.length-1].weight:72.4;S.profile={name:'Demo User',allergies:['Peanut'],conditions:'',heightCm:172,weightKg:lw,goal:'loss',targetKg:68,calGoal:2100}}
+  save();loadProfileForm();renderDiary();renderActivity();renderInsights();window.scrollTo(0,0);
+}
 function clearAll(){S=structuredClone(defaultState);save();loadProfileForm();renderDiary();renderActivity();renderInsights()}
 document.getElementById('loadDemo1').addEventListener('click',loadDemo);document.getElementById('loadDemo2').addEventListener('click',loadDemo);
 document.getElementById('clearDemo2').addEventListener('click',clearAll);document.getElementById('clearDemoTop').addEventListener('click',clearAll);
 
 /* ================= Init ================= */
-loadProfileForm();calcHours();renderDiary();renderActivity();renderInsights();renderApps();
+/* First run (nothing saved yet): auto-load the demo dataset so the app
+   opens already filled for showcasing. Clearing the demo saves an empty
+   state, so hadSaved is true afterwards and it never auto-reseeds. */
+var hadSaved=!!localStorage.getItem(KEY);
+loadProfileForm();calcHours();
+if(!hadSaved){loadDemo()}else{renderDiary();renderActivity();renderInsights()}
+renderApps();
 </script>
 </body>
 </html>
