@@ -1,0 +1,176 @@
+/* Kopitiam Cuts — simple custom styles on top of Bootstrap 5 */
+
+/* Font property change: whole site uses a clean sans-serif stack */
+body {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  color: #22302a;
+  padding-top: 72px; /* space for the fixed navbar */
+}
+
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif; /* font change for headings */
+  color: #14342b;
+}
+
+/* ID selector example: styles only the main navigation bar */
+#mainNav {
+  background-color: #14342b;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Class selector example: reusable brass button */
+.btn-brass {
+  background-color: #c9a24b;
+  border-color: #c9a24b;
+  color: #14342b;
+  font-weight: 600;
+  padding: 10px 22px; /* padding example */
+}
+.btn-brass:hover {
+  background-color: #b28c35;
+  border-color: #b28c35;
+  color: #ffffff;
+}
+
+/* Hero: AI-generated champion image with a dark overlay for readable text */
+.hero {
+  background: linear-gradient(rgba(10, 30, 24, 0.62), rgba(10, 30, 24, 0.62)),
+              url("assets/hero.svg") center / cover no-repeat;
+  color: #ffffff;
+  padding: 110px 0 120px; /* padding example */
+  margin-bottom: 0;        /* margin example */
+}
+.hero h1 {
+  color: #ffffff;
+  font-size: 3rem;
+  max-width: 640px;
+  margin-bottom: 18px; /* margin example */
+}
+.hero-kicker {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #e7c87a;
+  font-weight: 600;
+}
+.hero-sub {
+  font-size: 1.15rem;
+  max-width: 560px;
+  margin-bottom: 28px;
+}
+
+/* Flexbox row: three problem/solution items side by side */
+.problem-strip {
+  background-color: #14342b;
+  color: #eef3f0;
+  padding: 36px 0;
+}
+.problem-flex {
+  display: flex;
+  gap: 32px;
+}
+.problem-item { flex: 1; }
+.problem-item h2 { color: #e7c87a; font-size: 1.3rem; }
+
+/* Section spacing */
+.section-pad { padding: 72px 0; }
+.alt-bg { background-color: #f4f1e8; }
+.section-title { margin-bottom: 12px; }
+.section-intro { max-width: 720px; margin-bottom: 36px; color: #4c5a53; }
+
+/* Service / barber cards */
+.service-card, .barber-card {
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(20, 52, 43, 0.10);
+  padding: 12px; /* padding example */
+}
+.service-card.featured {
+  border: 2px solid #c9a24b;
+}
+.price {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #14342b;
+  margin: 6px 0;
+}
+.barber-initial {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #14342b;
+  color: #e7c87a;
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+/* Booking form */
+.booking-form {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 4px 18px rgba(20, 52, 43, 0.10);
+}
+.form-msg { margin-top: 14px; font-weight: 600; color: #14342b; }
+
+/* Opening hours list */
+.hours-list { list-style: none; padding: 0; }
+.hours-list li {
+  display: flex;
+  justify-content: space-between;
+  max-width: 420px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2ded2;
+}
+
+/* Footer (ID selector again) */
+#siteFooter {
+  background-color: #0e2a22;
+  color: #cfdbd4;
+  padding: 36px 0;
+}
+.footer-flex {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.footer-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+#siteFooter p { margin: 0; flex: 1; }
+#siteFooter a { color: #e7c87a; }
+
+/* Media query: layout changes on mobile (stacked, smaller hero) */
+@media (max-width: 768px) {
+  body { padding-top: 64px; }
+  .hero { padding: 64px 0 72px; }
+  .hero h1 { font-size: 2rem; }
+  .hero .btn { display: block; width: 100%; margin: 0 0 12px 0 !important; }
+  .problem-flex { flex-direction: column; gap: 18px; }
+  .section-pad { padding: 48px 0; }
+  .footer-flex { flex-direction: column; text-align: center; }
+}
+
+/* Simple navigation links (no JavaScript needed) */
+#navLinks ul {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 768px) {
+  #mainNav .container { flex-direction: column; align-items: flex-start; }
+  #navLinks ul { gap: 2px; }
+  #navLinks .nav-link { padding: 4px 8px; font-size: 0.9rem; }
+  body { padding-top: 150px; }
+}

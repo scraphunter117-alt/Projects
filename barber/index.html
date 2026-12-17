@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kopitiam Cuts — Barber Shop in Tampines, Singapore</title>
+  <meta name="description" content="Kopitiam Cuts barber shop in Tampines. See prices, meet your barber, check opening hours and send a booking enquiry in under a minute.">
+  <!-- Bootstrap 5 CSS framework (local copy in assets) -->
+  <link href="assets/bootstrap.min.css" rel="stylesheet">
+  <!-- Our own stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Bootstrap component 1: Navbar (also the inner site navigation) -->
+  <header>
+    <nav class="navbar navbar-dark fixed-top" id="mainNav">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+          <img src="assets/logo.svg" alt="Kopitiam Cuts logo" class="brand-logo">
+          <span>Kopitiam Cuts</span>
+        </a>
+        <div id="navLinks">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#services">Services &amp; Prices</a></li>
+            <li class="nav-item"><a class="nav-link" href="#barbers">Our Barbers</a></li>
+            <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+            <li class="nav-item"><a class="nav-link" href="#visit">Visit Us</a></li>
+            <li class="nav-item"><a class="btn btn-brass ms-lg-3" href="#book">Book a Chair</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero: AI-generated champion image as background (see style.css .hero) -->
+    <section id="home" class="hero">
+      <div class="container">
+        <div class="hero-text">
+          <p class="hero-kicker">Tampines &middot; Walk-ins welcome</p>
+          <h1>Know the price. Pick your barber. Skip the queue.</h1>
+          <p class="hero-sub">For busy men in the east who need a sharp cut without guessing the price,
+             waiting an hour, or gambling on a stranger with clippers.</p>
+          <a href="#book" class="btn btn-brass btn-lg">Book a Chair</a>
+          <a href="#services" class="btn btn-outline-light btn-lg ms-2">See Prices</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem / solution strip (Flexbox row) -->
+    <section class="problem-strip">
+      <div class="container problem-flex">
+        <div class="problem-item">
+          <h2>No price surprises</h2>
+          <p>Every service and price is listed below. What you see is what you pay.</p>
+        </div>
+        <div class="problem-item">
+          <h2>No long queue</h2>
+          <p>Send a booking enquiry and we hold your chair at the time you pick.</p>
+        </div>
+        <div class="problem-item">
+          <h2>No random barber</h2>
+          <p>Meet the team first and choose the barber whose style fits you.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services: Bootstrap component 2 = Cards; layout tool = Grid rows/columns -->
+    <section id="services" class="section-pad">
+      <div class="container">
+        <h2 class="section-title">Services &amp; Prices</h2>
+        <p class="section-intro">All prices in Singapore dollars, GST included. Students and NSFs: show your card for $3 off any cut, weekdays before 5pm.</p>
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3">
+            <article class="card service-card h-100"><div class="card-body">
+              <h3 class="card-title">Classic Cut</h3><p class="price">$18</p>
+              <p class="card-text">Scissor or clipper cut, wash and style. About 30 minutes.</p>
+            </div></article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="card service-card h-100 featured"><div class="card-body">
+              <span class="badge text-bg-warning">Most popular</span>
+              <h3 class="card-title mt-2">Skin Fade</h3><p class="price">$22</p>
+              <p class="card-text">Zero fade blended to your length on top, razor-clean edges. About 40 minutes.</p>
+            </div></article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="card service-card h-100"><div class="card-body">
+              <h3 class="card-title">Cut + Beard</h3><p class="price">$30</p>
+              <p class="card-text">Any cut plus beard shape-up with hot towel and razor finish. About 55 minutes.</p>
+            </div></article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="card service-card h-100"><div class="card-body">
+              <h3 class="card-title">Kids Cut</h3><p class="price">$14</p>
+              <p class="card-text">For boys 12 and under. Patient barbers, booster seat, lollipop after. About 25 minutes.</p>
+            </div></article>
+          </div>
+        </div>
+
+        <h3 class="mt-5">Add-ons</h3>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Add-on</th><th scope="col">What it does</th><th scope="col">Price</th></tr></thead>
+            <tbody>
+              <tr><td>Hot towel shave</td><td>Traditional straight-razor shave</td><td>$16</td></tr>
+              <tr><td>Grey blending</td><td>Softens grey, no harsh dye line</td><td>$25</td></tr>
+              <tr><td>Scalp treatment</td><td>For itchy or flaky scalp</td><td>$20</td></tr>
+              <tr><td>Design / line art</td><td>Simple shaved design, per side</td><td>$5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barbers -->
+    <section id="barbers" class="section-pad alt-bg">
+      <div class="container">
+        <h2 class="section-title">Meet Your Barbers</h2>
+        <p class="section-intro">Pick a name when you book — or choose &ldquo;first available&rdquo; and we match you.</p>
+        <div class="row g-4">
+          <div class="col-md-4"><article class="card barber-card h-100"><div class="card-body">
+            <p class="barber-initial" aria-hidden="true">A</p>
+            <h3 class="card-title">Arif &mdash; Master Barber</h3>
+            <p class="card-text">12 years behind the chair. Skin fades and classic scissor work. Off on Tuesdays.</p>
+          </div></article></div>
+          <div class="col-md-4"><article class="card barber-card h-100"><div class="card-body">
+            <p class="barber-initial" aria-hidden="true">J</p>
+            <h3 class="card-title">Jason &mdash; Senior Barber</h3>
+            <p class="card-text">Crop, fringe and textured styles for students and young working adults. Off on Wednesdays.</p>
+          </div></article></div>
+          <div class="col-md-4"><article class="card barber-card h-100"><div class="card-body">
+            <p class="barber-initial" aria-hidden="true">M</p>
+            <h3 class="card-title">Muthu &mdash; Barber</h3>
+            <p class="card-text">Beard sculpting, hot towel shaves and kids cuts. Gentle with first-timers. Off on Thursdays.</p>
+          </div></article></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ: Bootstrap component 3 = Accordion -->
+    <section id="faq" class="section-pad">
+      <div class="container">
+        <h2 class="section-title">Common Questions</h2>
+        <h3>Do I need to book, or can I walk in?</h3>
+        <p>Walk-ins are welcome, but booked customers go first. On weekends the walk-in wait can reach 45 minutes, so booking is safer.</p>
+        <h3>How do I pay?</h3>
+        <p>Cash, NETS, PayNow and major cards. No deposit needed for a booking.</p>
+        <h3>What if I am late?</h3>
+        <p>We hold your chair for 10 minutes. After that we may give the slot to a walk-in and fit you in at the next opening.</p>
+      </div>
+    </section>
+
+    <!-- Booking enquiry form (front-end only, no backend) -->
+    <section id="book" class="section-pad alt-bg">
+      <div class="container">
+        <h2 class="section-title">Book a Chair</h2>
+        <p class="section-intro">Send an enquiry and we reply by WhatsApp to confirm. This demo form does not send data anywhere yet.</p>
+        <form id="bookingForm" class="booking-form" action="#book" method="get">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="custName" class="form-label">Your name</label>
+              <input type="text" class="form-control" id="custName" name="name" required placeholder="e.g. Daniel Tan">
+            </div>
+            <div class="col-md-6">
+              <label for="custPhone" class="form-label">Mobile number</label>
+              <input type="tel" class="form-control" id="custPhone" name="phone" required placeholder="e.g. 9123 4567">
+            </div>
+            <div class="col-md-4">
+              <label for="service" class="form-label">Service</label>
+              <select class="form-select" id="service" name="service">
+                <option>Classic Cut — $18</option>
+                <option selected>Skin Fade — $22</option>
+                <option>Cut + Beard — $30</option>
+                <option>Kids Cut — $14</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="barber" class="form-label">Barber</label>
+              <select class="form-select" id="barber" name="barber">
+                <option selected>First available</option>
+                <option>Arif</option><option>Jason</option><option>Muthu</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="when" class="form-label">Preferred date &amp; time</label>
+              <input type="datetime-local" class="form-control" id="when" name="when">
+            </div>
+            <div class="col-12">
+              <label for="notes" class="form-label">Notes (optional)</label>
+              <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="e.g. Keep the top long, low fade please"></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-brass btn-lg">Send Booking Enquiry</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Hours & location -->
+    <section id="visit" class="section-pad">
+      <div class="container">
+        <h2 class="section-title">Visit Us</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <h3>Opening hours</h3>
+            <ul class="hours-list">
+              <li><span>Monday – Friday</span><span>10:00am – 8:30pm</span></li>
+              <li><span>Saturday</span><span>9:00am – 8:30pm</span></li>
+              <li><span>Sunday &amp; Public Holidays</span><span>10:00am – 6:00pm</span></li>
+            </ul>
+            <p>Last walk-in 30 minutes before closing.</p>
+          </div>
+          <div class="col-md-6">
+            <h3>Find us</h3>
+            <address>
+              Kopitiam Cuts<br>
+              Blk 201 Tampines Street 21, #01-123<br>
+              Singapore 520201<br>
+              Near Tampines MRT (EW2/DT32), 5-minute walk
+            </address>
+            <p>Call or WhatsApp: <a href="tel:+6561234567">6123 4567</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter">
+    <div class="container footer-flex">
+      <img src="assets/logo.svg" alt="Kopitiam Cuts logo" class="footer-logo">
+      <p>&copy; 2026 Kopitiam Cuts. A student project landing page — prices and details are illustrative.</p>
+      <a href="#home">Back to top</a>
+    </div>
+  </footer>
+
+</body>
+</html>
