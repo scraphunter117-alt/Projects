@@ -1,0 +1,224 @@
+/* Page */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #22302a;
+  padding-top: 72px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  color: #14342b;
+}
+
+/* Navbar */
+#mainNav {
+  background-color: #14342b;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+/* Navbar links in a row */
+#mainNav .navbar-nav {
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+}
+
+/* Button */
+.btn-brass {
+  background-color: #c9a24b;
+  color: #14342b;
+  font-weight: bold;
+  padding: 10px 22px;
+}
+/* Hero background image */
+.hero {
+  background-image: url("Projecthero.svg");
+  background-size: cover;
+  background-position: center top;
+  color: white;
+  padding: 110px 0;
+  margin-bottom: 0;
+}
+
+.hero h1 {
+  color: white;
+  font-size: 48px;
+  margin-bottom: 18px;
+}
+
+.hero-small-text {
+  color: #e7c87a;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.hero-description {
+  font-size: 18px;
+  margin-bottom: 28px;
+  line-height: 1.2;
+}
+.service-card,
+.barber-card {
+  border: 1px solid #dddddd;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 24px;
+}
+.price {
+  font-size: 32px;
+  font-weight: bold;
+  color: #14342b;
+  margin: 6px 0;
+}
+.underline {
+  text-decoration: underline;
+}
+.barber-initial {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #14342b;
+  color: #e7c87a;
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 56px;
+  margin-bottom: 14px;
+}
+
+.benefits {
+  background-color: #14342b;
+  color: white;
+  padding: 36px 0;
+}
+
+.benefits-flex {
+  display: flex;
+  gap: 32px;
+}
+
+.benefit-item {
+  flex: 1;
+}
+
+.benefit-item h2 {
+  color: #e7c87a;
+  font-size: 20px;
+}
+
+/* Sections */
+.section-pad {
+  padding: 48px 0;
+}
+
+.alt-bg {
+  background-color: #f4f1e8;
+}
+
+.section-title {
+  margin-bottom: 12px;
+}
+
+.section-intro {
+  margin-bottom: 36px;
+  color: #4c5a53;
+}
+/* Anchor offset */
+section {
+  scroll-margin-top: 80px;
+}
+/* Booking form */
+.booking-form {
+  background-color: white;
+  border: 1px solid #dddddd;
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.booking-form .col-md-6 {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+/* Opening hours */
+.hours-list {
+  list-style: none;
+  padding: 0;
+}
+
+.hours-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid #dddddd;
+}
+
+/* Footer */
+#siteFooter {
+  background-color: #0e2a22;
+  color: white;
+  padding: 36px 0;
+}
+
+.footer-flex {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+
+#siteFooter p {
+  margin: 0;
+  flex: 1;
+}
+
+#siteFooter a {
+  color: #e7c87a;
+}
+/* Mobile */
+@media (max-width: 768px) {
+  body {
+    padding-top: 120px;
+  }
+
+  .hero {
+    padding: 64px 0;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .benefits-flex {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-pad {
+    padding: 32px 0;
+  }
+
+  .footer-flex {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  #mainNav .navbar-nav {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
