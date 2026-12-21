@@ -63,6 +63,7 @@ h3 {
   font-size: 18px;
   margin-bottom: 28px;
   line-height: 1.2;
+  max-width: 320px;
 }
 .service-card,
 .barber-card {
@@ -192,7 +193,7 @@ section {
 /* Mobile */
 @media (max-width: 768px) {
   body {
-    padding-top: 160px;
+    padding-top: 170px;
   }
   .hero {
     padding: 48px 0;
