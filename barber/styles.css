@@ -193,17 +193,8 @@ section {
 /* Mobile */
 @media (max-width: 768px) {
   body {
-    padding-top: 170px;
-  }
-  .hero {
-    padding: 48px 0;
-    background-size: cover;
-    background-position: 60% top;
-    background-color: rgba(20, 52, 43, 0.55);
-    background-blend-mode: darken;
-  }
-  .hero h1 {
-    font-size: 32px;
+    padding-top: 120px;
+    background-color: #14342b;
   }
 
   .benefits-flex {
